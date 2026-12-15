@@ -252,25 +252,39 @@
     requestAnimationFrame(frame);
   }
 
-  function setRunning(running) {
+  function setRunning(running, level = 1) {
     gameState.scene = running ? "playing" : "title";
     gameState.elapsed = 0;
     gameState.stableTime = 0;
-    gameState.level = 1;
-    gameState.player.x = .32;
-    gameState.nextJolt = 2.5;
-    gameState.nodes = running ? [
-      { x: .32, y: .58, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0, platform: 0 },
-      { x: .68, y: .58, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0, platform: 1 },
-    ] : [];
-    gameState.platforms = running ? [
-      { x: .32, y: .7, width: .22, tilt: .13, stability: 78 },
-      { x: .68, y: .7, width: .22, tilt: -.13, stability: 78 },
-    ] : [];
-    gameState.links = running ? [[0, 1]] : [];
+    gameState.level = level;
+    const positions = level === 2 ? [.2, .5, .8] : [.32, .68];
+    gameState.player.x = positions[0];
+    gameState.nextJolt = level === 2 ? 1.5 : 2.5;
+    gameState.nodes = running ? positions.map((x, index) => ({
+      x,
+      y: .58,
+      angle: 0,
+      gimbal: 0,
+      spin: index % 2 ? -1 : 1,
+      angularMomentum: level === 2 ? 1.8 : 1.4,
+      phase: 0,
+      platform: index,
+    })) : [];
+    gameState.platforms = running ? positions.map((x, index) => ({
+      x,
+      y: .7,
+      width: level === 2 ? .17 : .22,
+      tilt: (index % 2 ? -1 : 1) * (.13 + index * .025),
+      stability: 75,
+    })) : [];
+    gameState.links = running
+      ? positions.slice(1).map((_, index) => [index, index + 1])
+      : [];
     overlay.hidden = running;
     overlayTitle.textContent = "Steady the ancient courts";
-    overlayDescription.textContent = "Trial I: balance two ancient tilting courts with a linked, two-node gyroscope.";
+    overlayDescription.textContent = level === 2
+      ? "Trial II: coordinate three linked gyroscopes across the eroding desert court."
+      : "Trial I: balance two ancient tilting courts with a linked, two-node gyroscope.";
     startButton.textContent = "Begin the trial";
     gameState.feedback = running ? "The first trial awaits." : "Ready when you are.";
     statusLine.textContent = gameState.feedback;
@@ -284,7 +298,7 @@
     overlayDescription.textContent = won
       ? "You held both platforms in balance. Your precession corrections transferred angular momentum into the courts."
       : "A platform tipped beyond recovery. Recenter its gimbal and release counter-torque sooner.";
-    startButton.textContent = "Retry Trial I";
+    startButton.textContent = won && gameState.level === 1 ? "Enter Trial II" : `Retry Trial ${gameState.level}`;
     gameState.feedback = won ? "Trial I complete." : "Trial failed — try again.";
     statusLine.textContent = gameState.feedback;
   }
@@ -308,7 +322,10 @@
     statusLine.textContent = gameState.feedback;
   }
 
-  startButton.addEventListener("click", () => setRunning(true));
+  startButton.addEventListener("click", () => {
+    const nextLevel = gameState.scene === "won" && gameState.level === 1 ? 2 : gameState.level;
+    setRunning(true, nextLevel);
+  });
   canvas.addEventListener("click", (event) => {
     const bounds = canvas.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width;
@@ -328,7 +345,7 @@
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     pressedKeys.add(key);
     if (key === " " && !event.repeat) applyPrecession();
-    if (key === "r") setRunning(true);
+    if (key === "r") setRunning(true, gameState.level);
   });
   window.addEventListener("keyup", (event) => {
     pressedKeys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
