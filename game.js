@@ -7,6 +7,8 @@
   const startButton = document.querySelector("#start-button");
   const statusLine = document.querySelector("#status-line");
   const soundToggle = document.querySelector("#sound-toggle");
+  let lastFrame = 0;
+  let elapsed = 0;
 
   function resizeCanvas() {
     const bounds = canvas.getBoundingClientRect();
@@ -40,6 +42,14 @@
     context.fill();
   }
 
+  function frame(timestamp) {
+    const delta = Math.min((timestamp - (lastFrame || timestamp)) / 1000, 0.05);
+    lastFrame = timestamp;
+    elapsed += delta;
+    draw();
+    requestAnimationFrame(frame);
+  }
+
   function setRunning(running) {
     overlay.hidden = running;
     statusLine.textContent = running ? "The first trial awaits." : "Ready when you are.";
@@ -51,11 +61,11 @@
     soundToggle.setAttribute("aria-pressed", String(muted));
     soundToggle.textContent = muted ? "Sound: off" : "Sound: on";
   });
-  window.addEventListener("resize", () => {
+  const resizeObserver = new ResizeObserver(() => {
     resizeCanvas();
-    draw();
   });
+  resizeObserver.observe(canvas);
 
   resizeCanvas();
-  draw();
+  requestAnimationFrame(frame);
 })();
