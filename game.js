@@ -83,7 +83,7 @@
       context.save();
       context.translate(x, y);
       context.rotate(node.angle + node.gimbal);
-      context.strokeStyle = "#f0ca80";
+      context.strokeStyle = node.pulse > 0 ? "#fff3ba" : "#f0ca80";
       context.lineWidth = Math.max(2, height * .006);
       context.beginPath();
       context.ellipse(0, 0, radius, radius * .55, 0, 0, Math.PI * 2);
@@ -240,6 +240,7 @@
       }
       for (const node of gameState.nodes) {
         node.angle += .012 * node.spin;
+        node.pulse = Math.max(0, (node.pulse || 0) - delta * 2.4);
         const adjustment = Number(pressedKeys.has("e")) - Number(pressedKeys.has("q"));
         node.gimbal = Math.max(-.8, Math.min(.8, node.gimbal + adjustment * delta * .8));
       }
@@ -277,6 +278,7 @@
       tilt: (index % 2 ? -1 : 1) * (.13 + index * .025),
       stability: 75,
     })) : [];
+    gameState.selectedNode = 0;
     gameState.links = running
       ? positions.slice(1).map((_, index) => [index, index + 1])
       : [];
@@ -307,7 +309,7 @@
     if (gameState.scene !== "playing") return;
     const node = gameState.nodes[gameState.selectedNode];
     if (!node) return;
-    const precession = node.angularMomentum * Math.sin(node.gimbal);
+    const precession = node.angularMomentum * node.spin * Math.sin(node.gimbal);
     node.phase += precession;
     node.pulse = 1;
     const platform = gameState.platforms[node.platform];
