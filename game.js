@@ -301,7 +301,8 @@
         gameState.joltFlash = 1;
         gameState.feedback = `A desert tremor jolts platform ${index + 1}. Counter it with precession.`;
         statusLine.textContent = gameState.feedback;
-        gameState.nextJolt = gameState.elapsed + 4.3 + Math.random() * 1.8;
+        const interval = gameState.level === 2 ? 2.8 + Math.random() * 1.1 : 4.3 + Math.random() * 1.8;
+        gameState.nextJolt = gameState.elapsed + interval;
       }
       for (const platform of gameState.platforms) {
         platform.tilt *= Math.pow(.992, delta * 60);
@@ -337,11 +338,13 @@
         particle.vy += .38 * delta;
         particle.life -= delta;
       }
-      const stable = gameState.platforms.every((platform) => platform.stability >= 78);
+      const targetStability = gameState.level === 2 ? 72 : 78;
+      const holdDuration = gameState.level === 2 ? 15 : 12;
+      const stable = gameState.platforms.every((platform) => platform.stability >= targetStability);
       gameState.stableTime = stable ? gameState.stableTime + delta : 0;
       if (gameState.platforms.some((platform) => platform.stability < 12)) {
         finishTrial(false);
-      } else if (gameState.stableTime >= 12) {
+      } else if (gameState.stableTime >= holdDuration) {
         finishTrial(true);
       }
       for (const node of gameState.nodes) {
@@ -381,7 +384,7 @@
     })) : [];
     gameState.platforms = running ? positions.map((x, index) => ({
       x,
-      y: .7,
+      y: level === 2 ? .69 + index * .012 : .7,
       width: level === 2 ? .17 : .22,
       tilt: (index % 2 ? -1 : 1) * (.13 + index * .025),
       stability: 75,
