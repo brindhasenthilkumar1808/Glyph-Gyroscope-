@@ -19,6 +19,7 @@
     links: [],
     tiles: [],
     particles: [],
+    wind: null,
     selectedNode: 0,
     feedback: "Ready when you are.",
     nextJolt: 2.5,
@@ -50,6 +51,22 @@
     context.beginPath();
     context.arc(width * .78, height * .21, Math.min(36, width * .045), 0, Math.PI * 2);
     context.fill();
+
+    if (gameState.wind) {
+      context.save();
+      context.strokeStyle = `rgba(255, 229, 179, ${.12 + gameState.wind.strength * .22})`;
+      context.lineWidth = Math.max(1, height * .0025);
+      for (let i = 0; i < 18; i += 1) {
+        const progress = (gameState.elapsed * (.12 + gameState.wind.strength * .18) + i * .071) % 1;
+        const x = (gameState.wind.direction > 0 ? progress : 1 - progress) * width;
+        const y = height * (.18 + ((i * 37) % 59) / 100);
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x - gameState.wind.direction * width * (.025 + gameState.wind.strength * .025), y - height * .006);
+        context.stroke();
+      }
+      context.restore();
+    }
 
     for (const platform of gameState.platforms) {
       const cx = platform.x * width;
@@ -255,6 +272,13 @@
     elapsed += delta;
     if (gameState.scene === "playing") {
       gameState.joltFlash = Math.max(0, gameState.joltFlash - delta * 2.5);
+      if (gameState.wind) {
+        gameState.wind.strength = .45 + .35 * Math.sin(gameState.elapsed * 1.7);
+        if (gameState.elapsed >= gameState.wind.nextShift) {
+          gameState.wind.direction *= -1;
+          gameState.wind.nextShift = gameState.elapsed + 4.2;
+        }
+      }
       if (gameState.elapsed >= gameState.nextJolt && gameState.platforms.length) {
         const index = Math.floor(Math.random() * gameState.platforms.length);
         const direction = Math.random() < .5 ? -1 : 1;
@@ -350,6 +374,7 @@
         { x: .64, width: .12, triggeredAt: null, collapsed: false }]
       : [];
     gameState.particles = [];
+    gameState.wind = running && level === 2 ? { direction: 1, strength: .5, nextShift: 4.2 } : null;
     gameState.selectedNode = 0;
     gameState.links = running
       ? positions.slice(1).map((_, index) => [index, index + 1])
