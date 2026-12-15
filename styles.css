@@ -1,0 +1,45 @@
+:root {
+  color-scheme: dark;
+  --ink: #f2dfbd;
+  --muted: #b7a58d;
+  --gold: #e7b968;
+  --panel: rgba(36, 28, 23, .92);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--ink);
+  background: #171311;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.game-shell { width: min(1120px, 100%); }
+.masthead, .footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.masthead { margin-bottom: 14px; }
+.eyebrow { margin: 0 0 7px; color: var(--gold); font: 700 10px/1.2 system-ui, sans-serif; letter-spacing: .24em; }
+h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); letter-spacing: .035em; }
+h1 span { color: var(--gold); }
+.sound-toggle, .primary-button { border: 1px solid #977749; color: var(--ink); background: rgba(68, 51, 36, .86); cursor: pointer; }
+.sound-toggle { padding: 9px 13px; border-radius: 999px; font: 600 12px system-ui, sans-serif; }
+.sound-toggle:hover, .primary-button:hover { background: #725737; }
+.game-frame { position: relative; overflow: hidden; border: 1px solid #8a6743; border-radius: 8px; background: #a56d3d; box-shadow: 0 24px 70px #0009; }
+canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: linear-gradient(90deg, #1d1714df, #271d16b8); }
+.overlay[hidden] { display: none; }
+.overlay h2 { margin: 7px 0; font-size: clamp(26px, 5vw, 48px); }
+.overlay p:not(.eyebrow):not(.control-hint) { max-width: 470px; color: #e0cba9; line-height: 1.55; }
+.primary-button { margin-top: 12px; padding: 13px 22px; border-radius: 4px; font: 700 14px system-ui, sans-serif; }
+.control-hint { margin: 22px 0 0; color: #d3bea0; font: 11px system-ui, sans-serif; }
+.footer { padding: 13px 2px 0; color: var(--muted); font: 12px system-ui, sans-serif; }
+
+@media (max-width: 600px) {
+  body { padding: 12px; }
+  .footer { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .control-hint { line-height: 1.6; }
+}

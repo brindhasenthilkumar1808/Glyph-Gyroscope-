@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#201a17">
+    <title>Glyph Gyroscope</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">THE MONOLITH COURTS</p>
+          <h1>Glyph <span>Gyroscope</span></h1>
+        </div>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false">Sound: on</button>
+      </header>
+      <section class="game-frame" aria-label="Glyph Gyroscope game">
+        <canvas id="game" aria-label="Game scene" role="img"></canvas>
+        <div id="overlay" class="overlay">
+          <p class="eyebrow">AN EXPERIMENT IN PRECESSION</p>
+          <h2>Steady the ancient courts</h2>
+          <p>Etch the right glyphs. Turn the gyroscope. Keep the platforms level.</p>
+          <button id="start-button" class="primary-button" type="button">Begin the trial</button>
+          <p class="control-hint">Move: A / D or ← / → &nbsp;·&nbsp; Etch: click a glyph &nbsp;·&nbsp; Restart: R</p>
+        </div>
+      </section>
+      <footer class="footer"><span>Two trials. One steady hand.</span><span id="status-line">Ready when you are.</span></footer>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
