@@ -49,7 +49,7 @@
       const radius = Math.min(width * .035, height * .075);
       context.save();
       context.translate(x, y);
-      context.rotate(node.angle);
+      context.rotate(node.angle + node.gimbal);
       context.strokeStyle = "#f0ca80";
       context.lineWidth = Math.max(2, height * .006);
       context.beginPath();
@@ -149,7 +149,11 @@
     lastFrame = timestamp;
     elapsed += delta;
     if (gameState.scene === "playing") {
-      for (const node of gameState.nodes) node.angle += .012;
+      for (const node of gameState.nodes) {
+        node.angle += .012 * node.spin;
+        const adjustment = Number(pressedKeys.has("e")) - Number(pressedKeys.has("q"));
+        node.gimbal = Math.max(-.8, Math.min(.8, node.gimbal + adjustment * delta * .8));
+      }
       const direction = Number(pressedKeys.has("ArrowRight") || pressedKeys.has("d")) -
         Number(pressedKeys.has("ArrowLeft") || pressedKeys.has("a"));
       gameState.player.x = Math.max(.04, Math.min(.96, gameState.player.x + direction * delta * .42));
@@ -163,18 +167,31 @@
     gameState.scene = running ? "playing" : "title";
     gameState.elapsed = 0;
     gameState.nodes = running ? [
-      { x: .32, y: .57, angle: 0, spin: 1, phase: 0 },
-      { x: .68, y: .57, angle: 0, spin: 1, phase: 0 },
+      { x: .32, y: .57, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0 },
+      { x: .68, y: .57, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0 },
     ] : [];
     overlay.hidden = running;
     gameState.feedback = running ? "The first trial awaits." : "Ready when you are.";
     statusLine.textContent = gameState.feedback;
   }
 
+  function applyPrecession() {
+    if (gameState.scene !== "playing") return;
+    const node = gameState.nodes[gameState.selectedNode];
+    if (!node) return;
+    const precession = node.angularMomentum * Math.sin(node.gimbal);
+    node.phase += precession;
+    node.pulse = 1;
+    gameState.feedback = `Precession: spin × gimbal angle transfers a ${precession >= 0 ? "right" : "left"}ward torque.`;
+    statusLine.textContent = gameState.feedback;
+  }
+
   startButton.addEventListener("click", () => setRunning(true));
   window.addEventListener("keydown", (event) => {
     if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
-    pressedKeys.add(event.key.length === 1 ? event.key.toLowerCase() : event.key);
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    pressedKeys.add(key);
+    if (key === " " && !event.repeat) applyPrecession();
   });
   window.addEventListener("keyup", (event) => {
     pressedKeys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
