@@ -17,6 +17,7 @@
     platforms: [],
     nodes: [],
     links: [],
+    tiles: [],
     selectedNode: 0,
     feedback: "Ready when you are.",
     nextJolt: 2.5,
@@ -158,6 +159,33 @@
       context.stroke();
     }
 
+    for (const tile of gameState.tiles) {
+      const left = (tile.x - tile.width / 2) * width;
+      const top = height * .77;
+      const tileWidth = tile.width * width;
+      if (tile.collapsed) {
+        context.fillStyle = "#271b17";
+        context.fillRect(left, top, tileWidth, height * .045);
+        continue;
+      }
+      context.fillStyle = tile.triggeredAt === null ? "#a7774d" : "#b8683f";
+      context.fillRect(left, top, tileWidth, height * .035);
+      context.strokeStyle = "#60422f";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(left + tileWidth * .25, top + height * .004);
+      context.lineTo(left + tileWidth * .4, top + height * .029);
+      context.lineTo(left + tileWidth * .52, top + height * .014);
+      context.stroke();
+      if (tile.triggeredAt !== null) {
+        const remaining = Math.max(0, 2 - (gameState.elapsed - tile.triggeredAt));
+        context.fillStyle = "#fff0bc";
+        context.font = `bold ${Math.max(10, height * .023)}px system-ui`;
+        context.textAlign = "center";
+        context.fillText(`${remaining.toFixed(1)}s`, tile.x * width, top - height * .012);
+      }
+    }
+
     context.strokeStyle = "rgba(125, 224, 203, .45)";
     context.lineWidth = Math.max(2, height * .004);
     for (const [from, to] of gameState.links) {
@@ -231,6 +259,18 @@
         platform.tilt *= Math.pow(.992, delta * 60);
         platform.stability = Math.max(0, 100 - Math.abs(platform.tilt) * 170);
       }
+      for (const tile of gameState.tiles) {
+        const onTile = Math.abs(gameState.player.x - tile.x) <= tile.width / 2;
+        if (onTile && tile.triggeredAt === null) {
+          tile.triggeredAt = gameState.elapsed;
+          gameState.feedback = "Unstable tile triggered: cross it before its two-second countdown ends.";
+          statusLine.textContent = gameState.feedback;
+        }
+        if (!tile.collapsed && tile.triggeredAt !== null && gameState.elapsed - tile.triggeredAt >= 2) {
+          tile.collapsed = true;
+          tile.collapsedAt = gameState.elapsed;
+        }
+      }
       const stable = gameState.platforms.every((platform) => platform.stability >= 78);
       gameState.stableTime = stable ? gameState.stableTime + delta : 0;
       if (gameState.platforms.some((platform) => platform.stability < 12)) {
@@ -278,6 +318,10 @@
       tilt: (index % 2 ? -1 : 1) * (.13 + index * .025),
       stability: 75,
     })) : [];
+    gameState.tiles = running && level === 2
+      ? [{ x: .36, width: .12, triggeredAt: null, collapsed: false },
+        { x: .64, width: .12, triggeredAt: null, collapsed: false }]
+      : [];
     gameState.selectedNode = 0;
     gameState.links = running
       ? positions.slice(1).map((_, index) => [index, index + 1])
