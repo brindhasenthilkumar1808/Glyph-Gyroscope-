@@ -94,6 +94,24 @@
       context.beginPath();
       context.arc(0, 0, Math.max(3, height * .009), 0, Math.PI * 2);
       context.fill();
+      context.strokeStyle = "rgba(248, 228, 183, .8)";
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(-radius * .82, radius * .95);
+      context.lineTo(-radius * .55, radius * .72);
+      context.lineTo(-radius * .28, radius * .95);
+      context.lineTo(0, radius * .7);
+      context.lineTo(radius * .28, radius * .95);
+      context.lineTo(radius * .55, radius * .72);
+      context.lineTo(radius * .82, radius * .95);
+      context.stroke();
+      if (gameState.nodes[gameState.selectedNode] === node) {
+        context.strokeStyle = "#fff1bd";
+        context.lineWidth = 2;
+        context.beginPath();
+        context.arc(0, 0, radius * 1.25, 0, Math.PI * 2);
+        context.stroke();
+      }
       context.restore();
     }
 
@@ -262,6 +280,20 @@
   }
 
   startButton.addEventListener("click", () => setRunning(true));
+  canvas.addEventListener("click", (event) => {
+    const bounds = canvas.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    const index = gameState.nodes.findIndex((node) =>
+      Math.abs(node.x - x) < .075 && Math.abs(node.y - y) < .13);
+    if (index < 0) return;
+    gameState.selectedNode = index;
+    const node = gameState.nodes[index];
+    if (x < node.x - .02) node.gimbal = Math.max(-.8, node.gimbal - .22);
+    else if (x > node.x + .02) node.gimbal = Math.min(.8, node.gimbal + .22);
+    else return;
+    applyPrecession();
+  });
   window.addEventListener("keydown", (event) => {
     if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
