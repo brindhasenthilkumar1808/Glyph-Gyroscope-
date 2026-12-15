@@ -253,6 +253,56 @@
     context.lineTo(width * .5, height * .29);
     context.lineTo(width * .6, height * .4);
     context.fill();
+    context.strokeStyle = "rgba(248, 219, 164, .48)";
+    context.lineWidth = Math.max(2, width * .003);
+    for (let i = 0; i < 4; i += 1) {
+      const gy = height * (.47 + i * .055);
+      context.beginPath();
+      context.moveTo(width * .475, gy);
+      context.lineTo(width * .5, gy + height * .018);
+      context.lineTo(width * .525, gy);
+      context.stroke();
+    }
+
+    for (const platform of gameState.platforms) {
+      const cx = platform.x * width;
+      const cy = platform.y * height;
+      const half = platform.width * width / 2;
+      context.save();
+      context.translate(cx, cy);
+      context.rotate(platform.tilt);
+      context.fillStyle = "#392b23";
+      context.fillRect(-half, 0, half * 2, height * .035);
+      context.fillStyle = "#d29a5d";
+      context.fillRect(-half, -height * .014, half * 2, height * .024);
+      context.restore();
+      context.fillStyle = "#634431";
+      context.fillRect(cx - width * .014, cy + height * .035, width * .028, height * .065);
+    }
+    for (const node of gameState.nodes) {
+      const radius = Math.min(width * .035, height * .075);
+      context.save();
+      context.translate(node.x * width, node.y * height);
+      context.rotate(node.angle + node.gimbal);
+      context.strokeStyle = node.pulse > 0 ? "#fff3ba" : "#f0ca80";
+      context.lineWidth = Math.max(2, height * .006);
+      context.beginPath();
+      context.ellipse(0, 0, radius, radius * .55, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.rotate(Math.PI / 2);
+      context.strokeStyle = "#7de0cb";
+      context.beginPath();
+      context.ellipse(0, 0, radius, radius * .55, 0, 0, Math.PI * 2);
+      context.stroke();
+      if (gameState.nodes[gameState.selectedNode] === node) {
+        context.strokeStyle = "#fff1bd";
+        context.lineWidth = 2;
+        context.beginPath();
+        context.arc(0, 0, radius * 1.25, 0, Math.PI * 2);
+        context.stroke();
+      }
+      context.restore();
+    }
 
     if (gameState.scene === "playing") {
       if (gameState.joltFlash > 0) {
@@ -321,6 +371,12 @@
         context.fillText(`P${index + 1} ${Math.round(platform.stability)}%`, x - 5, y + 10);
       });
     }
+
+    const vignette = context.createRadialGradient(width / 2, height / 2, height * .2, width / 2, height / 2, width * .72);
+    vignette.addColorStop(0, "rgba(31, 19, 13, 0)");
+    vignette.addColorStop(1, "rgba(31, 19, 13, .32)");
+    context.fillStyle = vignette;
+    context.fillRect(0, 0, width, height);
   }
 
   function frame(timestamp) {
