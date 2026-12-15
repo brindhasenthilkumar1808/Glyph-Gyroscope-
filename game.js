@@ -44,6 +44,33 @@
     context.arc(width * .78, height * .21, Math.min(36, width * .045), 0, Math.PI * 2);
     context.fill();
 
+    for (const platform of gameState.platforms) {
+      const cx = platform.x * width;
+      const cy = platform.y * height;
+      const half = platform.width * width / 2;
+      const angle = platform.tilt;
+      context.save();
+      context.translate(cx, cy);
+      context.rotate(angle);
+      context.fillStyle = "#392b23";
+      context.fillRect(-half, 0, half * 2, height * .035);
+      context.fillStyle = "#d29a5d";
+      context.fillRect(-half, -height * .014, half * 2, height * .024);
+      context.strokeStyle = "#f4d18e";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(-half + 8, -height * .003);
+      context.lineTo(half - 8, -height * .003);
+      context.stroke();
+      context.restore();
+      context.fillStyle = "#634431";
+      context.fillRect(cx - width * .014, cy + height * .035, width * .028, height * .065);
+      context.fillStyle = "#dfbd82";
+      context.font = `bold ${Math.max(10, height * .025)}px system-ui`;
+      context.textAlign = "center";
+      context.fillText(`${Math.round(platform.stability)}%`, cx, cy + height * .13);
+    }
+
     for (const node of gameState.nodes) {
       const x = node.x * width;
       const y = node.y * height;
@@ -162,6 +189,10 @@
     lastFrame = timestamp;
     elapsed += delta;
     if (gameState.scene === "playing") {
+      for (const platform of gameState.platforms) {
+        platform.tilt *= Math.pow(.992, delta * 60);
+        platform.stability = Math.max(0, 100 - Math.abs(platform.tilt) * 170);
+      }
       for (const node of gameState.nodes) {
         node.angle += .012 * node.spin;
         const adjustment = Number(pressedKeys.has("e")) - Number(pressedKeys.has("q"));
@@ -180,8 +211,12 @@
     gameState.scene = running ? "playing" : "title";
     gameState.elapsed = 0;
     gameState.nodes = running ? [
-      { x: .32, y: .57, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0 },
-      { x: .68, y: .57, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0 },
+      { x: .32, y: .58, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0, platform: 0 },
+      { x: .68, y: .58, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0, platform: 1 },
+    ] : [];
+    gameState.platforms = running ? [
+      { x: .32, y: .7, width: .22, tilt: .13, stability: 78 },
+      { x: .68, y: .7, width: .22, tilt: -.13, stability: 78 },
     ] : [];
     gameState.links = running ? [[0, 1]] : [];
     overlay.hidden = running;
@@ -196,6 +231,8 @@
     const precession = node.angularMomentum * Math.sin(node.gimbal);
     node.phase += precession;
     node.pulse = 1;
+    const platform = gameState.platforms[node.platform];
+    if (platform) platform.tilt += precession * .09;
     gameState.feedback = `Precession: spin × gimbal angle transfers a ${precession >= 0 ? "right" : "left"}ward torque.`;
     statusLine.textContent = gameState.feedback;
   }
