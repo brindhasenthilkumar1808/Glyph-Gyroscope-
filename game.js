@@ -29,8 +29,27 @@
     stableTime: 0,
   };
   const pressedKeys = new Set();
+  let audioContext = null;
+  let soundMuted = false;
   let lastFrame = 0;
   let elapsed = 0;
+
+  function playTone(frequency, duration = .12, waveform = "sine") {
+    if (soundMuted || !window.AudioContext) return;
+    audioContext = audioContext || new window.AudioContext();
+    if (audioContext.state === "suspended") audioContext.resume();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = waveform;
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(.0001, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.08, audioContext.currentTime + .015);
+    gain.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  }
 
   function resizeCanvas() {
     const bounds = canvas.getBoundingClientRect();
@@ -329,6 +348,7 @@
         const direction = Math.random() < .5 ? -1 : 1;
         gameState.platforms[index].tilt += direction * (.17 + Math.random() * .08);
         gameState.joltFlash = 1;
+        playTone(105, .18, "triangle");
         gameState.feedback = `A desert tremor jolts platform ${index + 1}. Counter it with precession.`;
         statusLine.textContent = gameState.feedback;
         const interval = gameState.level === 2 ? 2.8 + Math.random() * 1.1 : 4.3 + Math.random() * 1.8;
@@ -348,6 +368,7 @@
         if (!tile.collapsed && tile.triggeredAt !== null && gameState.elapsed - tile.triggeredAt >= 2) {
           tile.collapsed = true;
           tile.collapsedAt = gameState.elapsed;
+          playTone(78, .3, "sawtooth");
           for (let i = 0; i < 12; i += 1) {
             gameState.particles.push({
               x: tile.x + (Math.random() - .5) * tile.width,
@@ -463,6 +484,7 @@
       : "A platform tipped beyond recovery. Recenter its gimbal and release counter-torque sooner.";
     startButton.textContent = won && gameState.level === 1 ? "Enter Trial II" : `Retry Trial ${gameState.level}`;
     gameState.feedback = won ? "Trial I complete." : "Trial failed — try again.";
+    playTone(won ? 660 : 130, won ? .45 : .35, won ? "sine" : "triangle");
     statusLine.textContent = gameState.feedback;
   }
 
@@ -482,6 +504,7 @@
       if (linkedPlatform) linkedPlatform.tilt += precession * .045;
     }
     gameState.feedback = `Precession transfers torque ${precession >= 0 ? "left" : "right"}; linked rings share a smaller counter-torque.`;
+    playTone(260 + Math.abs(precession) * 150, .16, "sine");
     statusLine.textContent = gameState.feedback;
   }
 
@@ -519,8 +542,10 @@
   });
   soundToggle.addEventListener("click", () => {
     const muted = soundToggle.getAttribute("aria-pressed") !== "true";
+    soundMuted = muted;
     soundToggle.setAttribute("aria-pressed", String(muted));
     soundToggle.textContent = muted ? "Sound: off" : "Sound: on";
+    if (!muted) playTone(440, .08);
   });
   const resizeObserver = new ResizeObserver(() => {
     resizeCanvas();
