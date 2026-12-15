@@ -536,10 +536,12 @@
     overlay.hidden = false;
     overlayTitle.textContent = won ? "The courts are steady" : "The monolith has fallen";
     overlayDescription.textContent = won
-      ? "You held both platforms in balance. Your precession corrections transferred angular momentum into the courts."
-      : "A platform tipped beyond recovery. Recenter its gimbal and release counter-torque sooner.";
+      ? `You held every platform in balance through Trial ${gameState.level}. Your precession corrections transferred angular momentum into the courts.`
+      : gameState.level === 2 && gameState.tiles.some((tile) => tile.collapsed)
+        ? "A crumbling tile gave way. Dash across unstable ground, then recenter each gimbal before the next gust."
+        : "A platform tipped beyond recovery. Recenter its gimbal and release counter-torque sooner.";
     startButton.textContent = won && gameState.level === 1 ? "Enter Trial II" : `Retry Trial ${gameState.level}`;
-    gameState.feedback = won ? "Trial I complete." : "Trial failed — try again.";
+    gameState.feedback = won ? `Trial ${gameState.level} complete.` : "Trial failed — try again.";
     playTone(won ? 660 : 130, won ? .45 : .35, won ? "sine" : "triangle");
     statusLine.textContent = gameState.feedback;
   }
