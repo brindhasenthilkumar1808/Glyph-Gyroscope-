@@ -271,6 +271,36 @@
       context.lineTo(height * .014, 0);
       context.stroke();
       context.restore();
+
+      context.fillStyle = "rgba(36, 28, 23, .86)";
+      context.fillRect(14, 14, Math.min(width - 28, 248), 91);
+      context.fillStyle = "#f2dfbd";
+      context.textAlign = "left";
+      context.font = `700 ${Math.max(11, height * .025)}px system-ui`;
+      context.fillText(`TRIAL ${gameState.level}  ·  ${gameState.level === 1 ? "TWO NODES" : "THREE NODES"}`, 25, 34);
+      context.font = `${Math.max(10, height * .022)}px system-ui`;
+      context.fillStyle = "#d4c09e";
+      context.fillText(`Time ${Math.floor(gameState.elapsed / 60)}:${String(Math.floor(gameState.elapsed % 60)).padStart(2, "0")}  ·  Hold ${gameState.stableTime.toFixed(1)}s`, 25, 53);
+      context.fillText(`Ring ${gameState.selectedNode + 1}  ·  Gimbal ${Math.round(gameState.nodes[gameState.selectedNode]?.gimbal * 100 || 0)}%`, 25, 72);
+      if (gameState.wind) {
+        context.fillStyle = "#e7b968";
+        context.fillText(`WIND ${gameState.wind.direction > 0 ? "EAST →" : "← WEST"}  ${Math.round(gameState.wind.strength * 100)}%`, 25, 91);
+      }
+
+      const meterY = height * .12;
+      const meterWidth = Math.min(width * .18, 138);
+      gameState.platforms.forEach((platform, index) => {
+        const x = width - 18 - meterWidth;
+        const y = meterY + index * 22;
+        context.fillStyle = "rgba(36, 28, 23, .75)";
+        context.fillRect(x, y, meterWidth, 12);
+        context.fillStyle = platform.stability >= 72 ? "#7dd7a0" : platform.stability >= 40 ? "#e7b968" : "#df765b";
+        context.fillRect(x + 2, y + 2, (meterWidth - 4) * platform.stability / 100, 8);
+        context.fillStyle = "#fff1d2";
+        context.textAlign = "right";
+        context.font = `${Math.max(9, height * .019)}px system-ui`;
+        context.fillText(`P${index + 1} ${Math.round(platform.stability)}%`, x - 5, y + 10);
+      });
     }
   }
 
