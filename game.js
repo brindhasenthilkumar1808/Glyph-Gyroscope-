@@ -183,7 +183,7 @@
       }
 
       const px = gameState.player.x * width;
-      const py = height * .78;
+      const py = height * .7;
       context.save();
       context.translate(px, py);
       context.fillStyle = "#34251d";
@@ -245,6 +245,8 @@
   function setRunning(running) {
     gameState.scene = running ? "playing" : "title";
     gameState.elapsed = 0;
+    gameState.level = 1;
+    gameState.player.x = .32;
     gameState.nextJolt = 2.5;
     gameState.nodes = running ? [
       { x: .32, y: .58, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0, platform: 0 },
