@@ -16,6 +16,7 @@
     selectedNode: 0,
     feedback: "Ready when you are.",
   };
+  const pressedKeys = new Set();
   let lastFrame = 0;
   let elapsed = 0;
 
@@ -89,12 +90,45 @@
     context.lineTo(width * .5, height * .29);
     context.lineTo(width * .6, height * .4);
     context.fill();
+
+    if (gameState.scene === "playing") {
+      const px = gameState.player.x * width;
+      const py = height * .78;
+      context.save();
+      context.translate(px, py);
+      context.fillStyle = "#34251d";
+      context.beginPath();
+      context.arc(0, -height * .075, height * .021, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "#34251d";
+      context.lineWidth = Math.max(3, height * .012);
+      context.lineCap = "round";
+      context.beginPath();
+      context.moveTo(0, -height * .05);
+      context.lineTo(0, -height * .012);
+      context.moveTo(0, -height * .04);
+      context.lineTo(-height * .02, -height * .025);
+      context.moveTo(0, -height * .04);
+      context.lineTo(height * .02, -height * .025);
+      context.moveTo(0, -height * .012);
+      context.lineTo(-height * .014, 0);
+      context.moveTo(0, -height * .012);
+      context.lineTo(height * .014, 0);
+      context.stroke();
+      context.restore();
+    }
   }
 
   function frame(timestamp) {
     const delta = Math.min((timestamp - (lastFrame || timestamp)) / 1000, 0.05);
     lastFrame = timestamp;
     elapsed += delta;
+    if (gameState.scene === "playing") {
+      const direction = Number(pressedKeys.has("ArrowRight") || pressedKeys.has("d")) -
+        Number(pressedKeys.has("ArrowLeft") || pressedKeys.has("a"));
+      gameState.player.x = Math.max(.04, Math.min(.96, gameState.player.x + direction * delta * .42));
+      gameState.elapsed += delta;
+    }
     draw();
     requestAnimationFrame(frame);
   }
@@ -108,6 +142,13 @@
   }
 
   startButton.addEventListener("click", () => setRunning(true));
+  window.addEventListener("keydown", (event) => {
+    if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
+    pressedKeys.add(event.key.length === 1 ? event.key.toLowerCase() : event.key);
+  });
+  window.addEventListener("keyup", (event) => {
+    pressedKeys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
+  });
   soundToggle.addEventListener("click", () => {
     const muted = soundToggle.getAttribute("aria-pressed") !== "true";
     soundToggle.setAttribute("aria-pressed", String(muted));
@@ -119,5 +160,6 @@
   resizeObserver.observe(canvas);
 
   resizeCanvas();
+  gameState.player.x = .5;
   requestAnimationFrame(frame);
 })();
