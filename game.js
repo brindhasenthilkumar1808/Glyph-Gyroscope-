@@ -4,6 +4,8 @@
   const canvas = document.querySelector("#game");
   const context = canvas.getContext("2d");
   const overlay = document.querySelector("#overlay");
+  const overlayTitle = overlay.querySelector("h2");
+  const overlayDescription = overlay.querySelector("h2 + p");
   const startButton = document.querySelector("#start-button");
   const statusLine = document.querySelector("#status-line");
   const soundToggle = document.querySelector("#sound-toggle");
@@ -19,6 +21,7 @@
     feedback: "Ready when you are.",
     nextJolt: 2.5,
     joltFlash: 0,
+    stableTime: 0,
   };
   const pressedKeys = new Set();
   let lastFrame = 0;
@@ -228,6 +231,13 @@
         platform.tilt *= Math.pow(.992, delta * 60);
         platform.stability = Math.max(0, 100 - Math.abs(platform.tilt) * 170);
       }
+      const stable = gameState.platforms.every((platform) => platform.stability >= 78);
+      gameState.stableTime = stable ? gameState.stableTime + delta : 0;
+      if (gameState.platforms.some((platform) => platform.stability < 12)) {
+        finishTrial(false);
+      } else if (gameState.stableTime >= 12) {
+        finishTrial(true);
+      }
       for (const node of gameState.nodes) {
         node.angle += .012 * node.spin;
         const adjustment = Number(pressedKeys.has("e")) - Number(pressedKeys.has("q"));
@@ -245,6 +255,7 @@
   function setRunning(running) {
     gameState.scene = running ? "playing" : "title";
     gameState.elapsed = 0;
+    gameState.stableTime = 0;
     gameState.level = 1;
     gameState.player.x = .32;
     gameState.nextJolt = 2.5;
@@ -258,7 +269,23 @@
     ] : [];
     gameState.links = running ? [[0, 1]] : [];
     overlay.hidden = running;
+    overlayTitle.textContent = "Steady the ancient courts";
+    overlayDescription.textContent = "Trial I: balance two ancient tilting courts with a linked, two-node gyroscope.";
+    startButton.textContent = "Begin the trial";
     gameState.feedback = running ? "The first trial awaits." : "Ready when you are.";
+    statusLine.textContent = gameState.feedback;
+  }
+
+  function finishTrial(won) {
+    if (gameState.scene !== "playing") return;
+    gameState.scene = won ? "won" : "lost";
+    overlay.hidden = false;
+    overlayTitle.textContent = won ? "The courts are steady" : "The monolith has fallen";
+    overlayDescription.textContent = won
+      ? "You held both platforms in balance. Your precession corrections transferred angular momentum into the courts."
+      : "A platform tipped beyond recovery. Recenter its gimbal and release counter-torque sooner.";
+    startButton.textContent = "Retry Trial I";
+    gameState.feedback = won ? "Trial I complete." : "Trial failed — try again.";
     statusLine.textContent = gameState.feedback;
   }
 
@@ -301,6 +328,7 @@
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     pressedKeys.add(key);
     if (key === " " && !event.repeat) applyPrecession();
+    if (key === "r") setRunning(true);
   });
   window.addEventListener("keyup", (event) => {
     pressedKeys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
