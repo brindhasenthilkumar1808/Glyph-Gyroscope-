@@ -14,6 +14,7 @@
     player: { x: 0, y: 0 },
     platforms: [],
     nodes: [],
+    links: [],
     selectedNode: 0,
     feedback: "Ready when you are.",
   };
@@ -107,6 +108,18 @@
       context.stroke();
     }
 
+    context.strokeStyle = "rgba(125, 224, 203, .45)";
+    context.lineWidth = Math.max(2, height * .004);
+    for (const [from, to] of gameState.links) {
+      const a = gameState.nodes[from];
+      const b = gameState.nodes[to];
+      if (!a || !b) continue;
+      context.beginPath();
+      context.moveTo(a.x * width, a.y * height);
+      context.lineTo(b.x * width, b.y * height);
+      context.stroke();
+    }
+
     context.fillStyle = "#a65f3c";
     context.fillRect(width * .42, height * .38, width * .16, height * .4);
     context.fillStyle = "#d29356";
@@ -170,6 +183,7 @@
       { x: .32, y: .57, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0 },
       { x: .68, y: .57, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0 },
     ] : [];
+    gameState.links = running ? [[0, 1]] : [];
     overlay.hidden = running;
     gameState.feedback = running ? "The first trial awaits." : "Ready when you are.";
     statusLine.textContent = gameState.feedback;
