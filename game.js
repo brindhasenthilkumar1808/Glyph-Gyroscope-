@@ -14,6 +14,8 @@
     level: 1,
     elapsed: 0,
     player: { x: 0, y: 0 },
+    dashTime: 0,
+    dashCooldown: 0,
     platforms: [],
     nodes: [],
     links: [],
@@ -243,6 +245,12 @@
       const py = height * .7;
       context.save();
       context.translate(px, py);
+      if (gameState.dashTime > 0) {
+        context.fillStyle = "rgba(255, 227, 155, .48)";
+        context.beginPath();
+        context.ellipse(-width * .023, -height * .035, width * .025, height * .025, 0, 0, Math.PI * 2);
+        context.fill();
+      }
       context.fillStyle = "#34251d";
       context.beginPath();
       context.arc(0, -height * .075, height * .021, 0, Math.PI * 2);
@@ -272,6 +280,8 @@
     elapsed += delta;
     if (gameState.scene === "playing") {
       gameState.joltFlash = Math.max(0, gameState.joltFlash - delta * 2.5);
+      gameState.dashTime = Math.max(0, gameState.dashTime - delta);
+      gameState.dashCooldown = Math.max(0, gameState.dashCooldown - delta);
       if (gameState.wind) {
         gameState.wind.strength = .45 + .35 * Math.sin(gameState.elapsed * 1.7);
         for (const [index, platform] of gameState.platforms.entries()) {
@@ -343,7 +353,8 @@
       const direction = Number(pressedKeys.has("ArrowRight") || pressedKeys.has("d")) -
         Number(pressedKeys.has("ArrowLeft") || pressedKeys.has("a"));
       const windDrift = gameState.wind ? gameState.wind.direction * gameState.wind.strength * delta * .09 : 0;
-      gameState.player.x = Math.max(.04, Math.min(.96, gameState.player.x + direction * delta * .42 + windDrift));
+      const speed = gameState.dashTime > 0 ? .9 : .42;
+      gameState.player.x = Math.max(.04, Math.min(.96, gameState.player.x + direction * delta * speed + windDrift));
       gameState.elapsed += delta;
     }
     draw();
@@ -451,6 +462,10 @@
     pressedKeys.add(key);
     if (key === " " && !event.repeat) applyPrecession();
     if (key === "r") setRunning(true, gameState.level);
+    if (key === "Shift" && !event.repeat && gameState.scene === "playing" && gameState.dashCooldown <= 0) {
+      gameState.dashTime = .42;
+      gameState.dashCooldown = 2.1;
+    }
   });
   window.addEventListener("keyup", (event) => {
     pressedKeys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
