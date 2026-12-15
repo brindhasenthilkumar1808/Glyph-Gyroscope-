@@ -250,8 +250,14 @@
     node.phase += precession;
     node.pulse = 1;
     const platform = gameState.platforms[node.platform];
-    if (platform) platform.tilt += precession * .09;
-    gameState.feedback = `Precession: spin × gimbal angle transfers a ${precession >= 0 ? "right" : "left"}ward torque.`;
+    if (platform) platform.tilt -= precession * .18;
+    for (const [from, to] of gameState.links) {
+      const neighborIndex = from === gameState.selectedNode ? to : to === gameState.selectedNode ? from : -1;
+      const neighbor = gameState.nodes[neighborIndex];
+      const linkedPlatform = neighbor && gameState.platforms[neighbor.platform];
+      if (linkedPlatform) linkedPlatform.tilt += precession * .045;
+    }
+    gameState.feedback = `Precession transfers torque ${precession >= 0 ? "left" : "right"}; linked rings share a smaller counter-torque.`;
     statusLine.textContent = gameState.feedback;
   }
 
