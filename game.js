@@ -274,9 +274,14 @@
       gameState.joltFlash = Math.max(0, gameState.joltFlash - delta * 2.5);
       if (gameState.wind) {
         gameState.wind.strength = .45 + .35 * Math.sin(gameState.elapsed * 1.7);
+        for (const [index, platform] of gameState.platforms.entries()) {
+          platform.tilt += gameState.wind.direction * gameState.wind.strength * delta * .035 * (index % 2 ? -1 : 1);
+        }
         if (gameState.elapsed >= gameState.wind.nextShift) {
           gameState.wind.direction *= -1;
           gameState.wind.nextShift = gameState.elapsed + 4.2;
+          gameState.feedback = `The wind has shifted ${gameState.wind.direction > 0 ? "east" : "west"}; brace against its lateral force.`;
+          statusLine.textContent = gameState.feedback;
         }
       }
       if (gameState.elapsed >= gameState.nextJolt && gameState.platforms.length) {
@@ -337,7 +342,8 @@
       }
       const direction = Number(pressedKeys.has("ArrowRight") || pressedKeys.has("d")) -
         Number(pressedKeys.has("ArrowLeft") || pressedKeys.has("a"));
-      gameState.player.x = Math.max(.04, Math.min(.96, gameState.player.x + direction * delta * .42));
+      const windDrift = gameState.wind ? gameState.wind.direction * gameState.wind.strength * delta * .09 : 0;
+      gameState.player.x = Math.max(.04, Math.min(.96, gameState.player.x + direction * delta * .42 + windDrift));
       gameState.elapsed += delta;
     }
     draw();
