@@ -22,16 +22,56 @@
     const { width, height } = canvas.getBoundingClientRect();
     context.clearRect(0, 0, width, height);
     const sky = context.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, "#e9ae69");
-    sky.addColorStop(1, "#bd7843");
+    sky.addColorStop(0, "#765043");
+    sky.addColorStop(0.52, "#d08a50");
+    sky.addColorStop(1, "#e6b56f");
     context.fillStyle = sky;
     context.fillRect(0, 0, width, height);
-    context.fillStyle = "#795039";
-    context.fillRect(0, height * .78, width, height * .22);
-    context.fillStyle = "#f4d18e";
+    context.fillStyle = "rgba(255, 218, 151, .78)";
     context.beginPath();
-    context.arc(width * .78, height * .21, 33, 0, Math.PI * 2);
+    context.arc(width * .78, height * .21, Math.min(36, width * .045), 0, Math.PI * 2);
     context.fill();
+
+    context.fillStyle = "#9c6545";
+    context.beginPath();
+    context.moveTo(0, height * .66);
+    context.quadraticCurveTo(width * .16, height * .48, width * .32, height * .65);
+    context.quadraticCurveTo(width * .54, height * .46, width * .72, height * .64);
+    context.quadraticCurveTo(width * .87, height * .51, width, height * .63);
+    context.lineTo(width, height * .83);
+    context.lineTo(0, height * .83);
+    context.fill();
+    context.fillStyle = "#b7784b";
+    context.beginPath();
+    context.moveTo(0, height * .73);
+    context.quadraticCurveTo(width * .22, height * .62, width * .41, height * .75);
+    context.quadraticCurveTo(width * .7, height * .59, width, height * .74);
+    context.lineTo(width, height);
+    context.lineTo(0, height);
+    context.fill();
+
+    for (let i = 0; i < 7; i += 1) {
+      const x = width * (0.06 + i * 0.145);
+      const pillarHeight = height * (0.2 + (i % 3) * .045);
+      context.fillStyle = i % 2 ? "#704a37" : "#80533a";
+      context.fillRect(x, height * .67 - pillarHeight, width * .027, pillarHeight);
+      context.fillStyle = "rgba(236, 176, 108, .35)";
+      context.fillRect(x + width * .005, height * .67 - pillarHeight, width * .004, pillarHeight);
+      context.fillStyle = "#684432";
+      context.fillRect(x - width * .006, height * .67 - pillarHeight, width * .039, height * .018);
+    }
+
+    context.fillStyle = "#80563a";
+    context.fillRect(0, height * .79, width, height * .21);
+    context.strokeStyle = "rgba(238, 181, 111, .21)";
+    context.lineWidth = 1;
+    for (let i = 0; i < 12; i += 1) {
+      context.beginPath();
+      context.moveTo(width * (i / 12), height * .82);
+      context.lineTo(width * (i / 12 + .04), height * .8);
+      context.stroke();
+    }
+
     context.fillStyle = "#a65f3c";
     context.fillRect(width * .42, height * .38, width * .16, height * .4);
     context.fillStyle = "#d29356";
