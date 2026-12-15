@@ -18,6 +18,7 @@
     nodes: [],
     links: [],
     tiles: [],
+    particles: [],
     selectedNode: 0,
     feedback: "Ready when you are.",
     nextJolt: 2.5,
@@ -173,18 +174,26 @@
       context.strokeStyle = "#60422f";
       context.lineWidth = 2;
       context.beginPath();
-      context.moveTo(left + tileWidth * .25, top + height * .004);
-      context.lineTo(left + tileWidth * .4, top + height * .029);
-      context.lineTo(left + tileWidth * .52, top + height * .014);
+      context.moveTo(left + tileWidth * .12, top + height * .005);
+      context.lineTo(left + tileWidth * .3, top + height * .031);
+      context.lineTo(left + tileWidth * .48, top + height * .014);
+      context.lineTo(left + tileWidth * .66, top + height * .034);
+      context.lineTo(left + tileWidth * .82, top + height * .01);
       context.stroke();
       if (tile.triggeredAt !== null) {
         const remaining = Math.max(0, 2 - (gameState.elapsed - tile.triggeredAt));
-        context.fillStyle = "#fff0bc";
+        context.fillStyle = remaining < .7 && Math.floor(gameState.elapsed * 8) % 2 ? "#ff8c56" : "#fff0bc";
         context.font = `bold ${Math.max(10, height * .023)}px system-ui`;
         context.textAlign = "center";
         context.fillText(`${remaining.toFixed(1)}s`, tile.x * width, top - height * .012);
       }
     }
+    for (const particle of gameState.particles) {
+      context.globalAlpha = Math.max(0, particle.life);
+      context.fillStyle = particle.color;
+      context.fillRect(particle.x * width, particle.y * height, particle.size * width, particle.size * height);
+    }
+    context.globalAlpha = 1;
 
     context.strokeStyle = "rgba(125, 224, 203, .45)";
     context.lineWidth = Math.max(2, height * .004);
@@ -269,7 +278,25 @@
         if (!tile.collapsed && tile.triggeredAt !== null && gameState.elapsed - tile.triggeredAt >= 2) {
           tile.collapsed = true;
           tile.collapsedAt = gameState.elapsed;
+          for (let i = 0; i < 12; i += 1) {
+            gameState.particles.push({
+              x: tile.x + (Math.random() - .5) * tile.width,
+              y: .78,
+              vx: (Math.random() - .5) * .18,
+              vy: -.12 - Math.random() * .14,
+              life: .9,
+              size: .008 + Math.random() * .01,
+              color: i % 2 ? "#d48b55" : "#f2c184",
+            });
+          }
         }
+      }
+      gameState.particles = gameState.particles.filter((particle) => particle.life > 0);
+      for (const particle of gameState.particles) {
+        particle.x += particle.vx * delta;
+        particle.y += particle.vy * delta;
+        particle.vy += .38 * delta;
+        particle.life -= delta;
       }
       const stable = gameState.platforms.every((platform) => platform.stability >= 78);
       gameState.stableTime = stable ? gameState.stableTime + delta : 0;
@@ -322,6 +349,7 @@
       ? [{ x: .36, width: .12, triggeredAt: null, collapsed: false },
         { x: .64, width: .12, triggeredAt: null, collapsed: false }]
       : [];
+    gameState.particles = [];
     gameState.selectedNode = 0;
     gameState.links = running
       ? positions.slice(1).map((_, index) => [index, index + 1])
