@@ -370,6 +370,12 @@
         context.font = `${Math.max(9, height * .019)}px system-ui`;
         context.fillText(`P${index + 1} ${Math.round(platform.stability)}%`, x - 5, y + 10);
       });
+      context.fillStyle = "rgba(36, 28, 23, .82)";
+      context.fillRect(14, height - 38, width - 28, 26);
+      context.fillStyle = "#f2dfbd";
+      context.textAlign = "center";
+      context.font = `${Math.max(9, height * .02)}px system-ui`;
+      context.fillText(`LESSON · ${gameState.feedback}`, width / 2, height - 21, width - 42);
     }
 
     const vignette = context.createRadialGradient(width / 2, height / 2, height * .2, width / 2, height / 2, width * .72);
@@ -526,7 +532,11 @@
       ? "Trial II: coordinate three linked gyroscopes across the eroding desert court."
       : "Trial I: balance two ancient tilting courts with a linked, two-node gyroscope.";
     startButton.textContent = "Begin the trial";
-    gameState.feedback = running ? "The first trial awaits." : "Ready when you are.";
+    gameState.feedback = running
+      ? level === 2
+        ? "Wind pushes sideways; use linked nodes to share torque and dash over unstable tiles."
+        : "Gimbal angle redirects spin angular momentum; hold both platforms above the balance threshold."
+      : "Ready when you are.";
     statusLine.textContent = gameState.feedback;
   }
 
@@ -561,7 +571,7 @@
       const linkedPlatform = neighbor && gameState.platforms[neighbor.platform];
       if (linkedPlatform) linkedPlatform.tilt += precession * .045;
     }
-    gameState.feedback = `Precession transfers torque ${precession >= 0 ? "left" : "right"}; linked rings share a smaller counter-torque.`;
+    gameState.feedback = `τ ≈ Ω × L: the ring's gimbal angle redirects spin, tilting platform ${node.platform + 1}; links share counter-torque.`;
     playTone(260 + Math.abs(precession) * 150, .16, "sine");
     statusLine.textContent = gameState.feedback;
   }
