@@ -32,11 +32,11 @@
   let audioContext = null;
   let soundMuted = false;
   let lastFrame = 0;
-  let elapsed = 0;
 
   function playTone(frequency, duration = .12, waveform = "sine") {
-    if (soundMuted || !window.AudioContext) return;
-    audioContext = audioContext || new window.AudioContext();
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (soundMuted || !AudioContextConstructor) return;
+    audioContext = audioContext || new AudioContextConstructor();
     if (audioContext.state === "suspended") audioContext.resume();
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
@@ -153,6 +153,22 @@
         context.lineWidth = 2;
         context.beginPath();
         context.arc(0, 0, radius * 1.25, 0, Math.PI * 2);
+        context.stroke();
+      }
+      context.restore();
+    }
+
+    if (gameState.wind) {
+      context.save();
+      context.strokeStyle = `rgba(255, 229, 179, ${.13 + gameState.wind.strength * .2})`;
+      context.lineWidth = Math.max(1, height * .002);
+      for (let i = 0; i < 12; i += 1) {
+        const progress = (gameState.elapsed * (.16 + gameState.wind.strength * .2) + i * .093) % 1;
+        const x = (gameState.wind.direction > 0 ? progress : 1 - progress) * width;
+        const y = height * (.2 + ((i * 29) % 53) / 100);
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x - gameState.wind.direction * width * .035, y - height * .005);
         context.stroke();
       }
       context.restore();
@@ -388,7 +404,6 @@
   function frame(timestamp) {
     const delta = Math.min((timestamp - (lastFrame || timestamp)) / 1000, 0.05);
     lastFrame = timestamp;
-    elapsed += delta;
     if (gameState.scene === "playing") {
       gameState.joltFlash = Math.max(0, gameState.joltFlash - delta * 2.5);
       gameState.dashTime = Math.max(0, gameState.dashTime - delta);
