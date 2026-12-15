@@ -7,6 +7,15 @@
   const startButton = document.querySelector("#start-button");
   const statusLine = document.querySelector("#status-line");
   const soundToggle = document.querySelector("#sound-toggle");
+  const gameState = {
+    scene: "title",
+    level: 1,
+    elapsed: 0,
+    player: { x: 0, y: 0 },
+    platforms: [],
+    selectedNode: 0,
+    feedback: "Ready when you are.",
+  };
   let lastFrame = 0;
   let elapsed = 0;
 
@@ -91,8 +100,11 @@
   }
 
   function setRunning(running) {
+    gameState.scene = running ? "playing" : "title";
+    gameState.elapsed = 0;
     overlay.hidden = running;
-    statusLine.textContent = running ? "The first trial awaits." : "Ready when you are.";
+    gameState.feedback = running ? "The first trial awaits." : "Ready when you are.";
+    statusLine.textContent = gameState.feedback;
   }
 
   startButton.addEventListener("click", () => setRunning(true));
