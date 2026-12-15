@@ -417,7 +417,7 @@
         gameState.nextJolt = gameState.elapsed + interval;
       }
       for (const platform of gameState.platforms) {
-        platform.tilt *= Math.pow(.992, delta * 60);
+        platform.tilt *= Math.pow(.9996, delta * 60);
         platform.stability = Math.max(0, 100 - Math.abs(platform.tilt) * 170);
       }
       for (const tile of gameState.tiles) {
@@ -469,7 +469,9 @@
       for (const node of gameState.nodes) {
         node.angle += .012 * node.spin;
         node.pulse = Math.max(0, (node.pulse || 0) - delta * 2.4);
-        const adjustment = Number(pressedKeys.has("e")) - Number(pressedKeys.has("q"));
+        const adjustment = gameState.nodes[gameState.selectedNode] === node
+          ? Number(pressedKeys.has("e")) - Number(pressedKeys.has("q"))
+          : 0;
         node.gimbal = Math.max(-.8, Math.min(.8, node.gimbal + adjustment * delta * .8));
       }
       const direction = Number(pressedKeys.has("ArrowRight") || pressedKeys.has("d")) -
