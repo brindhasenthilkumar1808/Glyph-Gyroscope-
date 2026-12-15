@@ -17,6 +17,8 @@
     links: [],
     selectedNode: 0,
     feedback: "Ready when you are.",
+    nextJolt: 2.5,
+    joltFlash: 0,
   };
   const pressedKeys = new Set();
   let lastFrame = 0;
@@ -157,6 +159,11 @@
     context.fill();
 
     if (gameState.scene === "playing") {
+      if (gameState.joltFlash > 0) {
+        context.fillStyle = `rgba(255, 215, 136, ${gameState.joltFlash * .12})`;
+        context.fillRect(0, 0, width, height);
+      }
+
       const px = gameState.player.x * width;
       const py = height * .78;
       context.save();
@@ -189,6 +196,16 @@
     lastFrame = timestamp;
     elapsed += delta;
     if (gameState.scene === "playing") {
+      gameState.joltFlash = Math.max(0, gameState.joltFlash - delta * 2.5);
+      if (gameState.elapsed >= gameState.nextJolt && gameState.platforms.length) {
+        const index = Math.floor(Math.random() * gameState.platforms.length);
+        const direction = Math.random() < .5 ? -1 : 1;
+        gameState.platforms[index].tilt += direction * (.17 + Math.random() * .08);
+        gameState.joltFlash = 1;
+        gameState.feedback = `A desert tremor jolts platform ${index + 1}. Counter it with precession.`;
+        statusLine.textContent = gameState.feedback;
+        gameState.nextJolt = gameState.elapsed + 4.3 + Math.random() * 1.8;
+      }
       for (const platform of gameState.platforms) {
         platform.tilt *= Math.pow(.992, delta * 60);
         platform.stability = Math.max(0, 100 - Math.abs(platform.tilt) * 170);
@@ -210,6 +227,7 @@
   function setRunning(running) {
     gameState.scene = running ? "playing" : "title";
     gameState.elapsed = 0;
+    gameState.nextJolt = 2.5;
     gameState.nodes = running ? [
       { x: .32, y: .58, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0, platform: 0 },
       { x: .68, y: .58, angle: 0, gimbal: 0, spin: 1, angularMomentum: 1.4, phase: 0, platform: 1 },
