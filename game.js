@@ -242,7 +242,7 @@
       }
 
       const px = gameState.player.x * width;
-      const py = height * .7;
+      const py = height * gameState.player.y;
       context.save();
       context.translate(px, py);
       if (gameState.dashTime > 0) {
@@ -330,6 +330,12 @@
             });
           }
         }
+        if (tile.collapsed && onTile) {
+          finishTrial(false);
+          gameState.feedback = "The tile gave way beneath you. Retry and dash across before its two-second collapse.";
+          statusLine.textContent = gameState.feedback;
+          break;
+        }
       }
       gameState.particles = gameState.particles.filter((particle) => particle.life > 0);
       for (const particle of gameState.particles) {
@@ -358,6 +364,13 @@
       const windDrift = gameState.wind ? gameState.wind.direction * gameState.wind.strength * delta * .09 : 0;
       const speed = gameState.dashTime > 0 ? .9 : .42;
       gameState.player.x = Math.max(.04, Math.min(.96, gameState.player.x + direction * delta * speed + windDrift));
+      gameState.player.y = .79;
+      const standingOn = gameState.platforms.find((platform) =>
+        Math.abs(gameState.player.x - platform.x) <= platform.width / 2);
+      if (standingOn) {
+        gameState.player.y = standingOn.y +
+          (gameState.player.x - standingOn.x) * Math.tan(standingOn.tilt);
+      }
       gameState.elapsed += delta;
     }
     draw();
@@ -371,6 +384,7 @@
     gameState.level = level;
     const positions = level === 2 ? [.2, .5, .8] : [.32, .68];
     gameState.player.x = positions[0];
+    gameState.player.y = .79;
     gameState.nextJolt = level === 2 ? 1.5 : 2.5;
     gameState.nodes = running ? positions.map((x, index) => ({
       x,
@@ -450,7 +464,7 @@
     const x = (event.clientX - bounds.left) / bounds.width;
     const y = (event.clientY - bounds.top) / bounds.height;
     const index = gameState.nodes.findIndex((node) =>
-      Math.abs(node.x - x) < .075 && Math.abs(node.y - y) < .13);
+      Math.hypot((node.x - x) * 1.25, node.y - y) < .14);
     if (index < 0) return;
     gameState.selectedNode = index;
     const node = gameState.nodes[index];
