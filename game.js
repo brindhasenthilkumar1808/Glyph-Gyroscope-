@@ -13,6 +13,7 @@
     elapsed: 0,
     player: { x: 0, y: 0 },
     platforms: [],
+    nodes: [],
     selectedNode: 0,
     feedback: "Ready when you are.",
   };
@@ -41,6 +42,30 @@
     context.beginPath();
     context.arc(width * .78, height * .21, Math.min(36, width * .045), 0, Math.PI * 2);
     context.fill();
+
+    for (const node of gameState.nodes) {
+      const x = node.x * width;
+      const y = node.y * height;
+      const radius = Math.min(width * .035, height * .075);
+      context.save();
+      context.translate(x, y);
+      context.rotate(node.angle);
+      context.strokeStyle = "#f0ca80";
+      context.lineWidth = Math.max(2, height * .006);
+      context.beginPath();
+      context.ellipse(0, 0, radius, radius * .55, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.rotate(Math.PI / 2);
+      context.strokeStyle = "#7de0cb";
+      context.beginPath();
+      context.ellipse(0, 0, radius, radius * .55, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.fillStyle = "#f8e4b7";
+      context.beginPath();
+      context.arc(0, 0, Math.max(3, height * .009), 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
 
     context.fillStyle = "#9c6545";
     context.beginPath();
@@ -124,6 +149,7 @@
     lastFrame = timestamp;
     elapsed += delta;
     if (gameState.scene === "playing") {
+      for (const node of gameState.nodes) node.angle += .012;
       const direction = Number(pressedKeys.has("ArrowRight") || pressedKeys.has("d")) -
         Number(pressedKeys.has("ArrowLeft") || pressedKeys.has("a"));
       gameState.player.x = Math.max(.04, Math.min(.96, gameState.player.x + direction * delta * .42));
@@ -136,6 +162,10 @@
   function setRunning(running) {
     gameState.scene = running ? "playing" : "title";
     gameState.elapsed = 0;
+    gameState.nodes = running ? [
+      { x: .32, y: .57, angle: 0, spin: 1, phase: 0 },
+      { x: .68, y: .57, angle: 0, spin: 1, phase: 0 },
+    ] : [];
     overlay.hidden = running;
     gameState.feedback = running ? "The first trial awaits." : "Ready when you are.";
     statusLine.textContent = gameState.feedback;
